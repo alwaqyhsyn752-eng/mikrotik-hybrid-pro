@@ -1,0 +1,23 @@
+name: Build Hybrid APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with: { node-version: '18' }
+    - uses: actions/setup-java@v4
+      with: { distribution: 'temurin', java-version: '17' }
+    - name: Install deps
+      run: npm install --legacy-peer-deps
+    - name: Build APK
+      run: cd android && chmod +x gradlew && ./gradlew assembleRelease
+    - uses: actions/upload-artifact@v4
+      with:
+        name: Hybrid-APK
+        path: android/app/build/outputs/apk/release/app-release.apk
